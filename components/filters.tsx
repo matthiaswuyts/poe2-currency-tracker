@@ -28,12 +28,12 @@ export function Filters({ leagues, league, type, categories }: Props) {
         onChange={(v) => go(v, type)}
       />
       <SelectField
-        label="Categorie"
+        label="Category"
         value={type}
         options={Object.entries(categories)}
         onChange={(v) => go(league, v)}
       />
-      <span className="sr-only" role="status">{pending ? "Laden" : ""}</span>
+      <span className="sr-only" role="status">{pending ? "Loading" : ""}</span>
     </div>
   );
 }

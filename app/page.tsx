@@ -22,16 +22,16 @@ export default async function Page({ searchParams }: Props) {
     league = leagues.find((l) => l.id === params.league)?.id ?? leagues[0]?.id ?? "";
     if (league) data = await getOverview(league, type);
   } catch (e) {
-    console.error("Koersen ophalen mislukt:", e);
+    console.error("Failed to fetch rates:", e);
   }
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 lg:px-6 lg:py-10">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">PoE2 wisselkoersen</h1>
+          <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">PoE2 Exchange Rates</h1>
           <p className="mt-1 text-muted-foreground">
-            Kies een item om de grafiek te zien en je winst te berekenen.
+            Pick an item to see its chart and calculate your profit.
           </p>
         </div>
         {leagues.length > 0 && (
@@ -42,13 +42,13 @@ export default async function Page({ searchParams }: Props) {
       {!data ? (
         <Card role="alert">
           <CardContent>
-            De koersen van poe.ninja zijn nu niet bereikbaar. Herlaad de pagina over een paar minuten.
+            Rates from poe.ninja aren&apos;t available right now. Reload the page in a few minutes.
           </CardContent>
         </Card>
       ) : data.lines.length === 0 ? (
         <Card>
           <CardContent>
-            Nog geen koersen voor {CATEGORIES[type]} in {league}. Kies een andere categorie of league.
+            No rates yet for {CATEGORIES[type]} in {league}. Pick another category or league.
           </CardContent>
         </Card>
       ) : (
@@ -57,13 +57,13 @@ export default async function Page({ searchParams }: Props) {
 
       <footer className="space-y-1 border-t pt-4 text-sm text-muted-foreground">
         <p>
-          Koersen van{" "}
+          Rates from{" "}
           <a className="text-foreground underline underline-offset-4" href="https://poe.ninja/poe2/economy">
             poe.ninja
           </a>
-          , ongeveer elk uur ververst. Het zijn gemiddelden, geen live aanbiedingen.
+          , refreshed about every hour. These are averages, not live listings.
         </p>
-        <p lang="en">
+        <p>
           This product isn&apos;t affiliated with or endorsed by Grinding Gear Games in any way.
         </p>
       </footer>

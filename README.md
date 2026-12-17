@@ -1,21 +1,27 @@
-# PoE2 currency tracker
+# PoE2 Currency Tracker
 
-Koersen, 7-daagse grafieken en een flip-calculator voor Path of Exile 2. Gebouwd met Next.js, TypeScript, Tailwind en shadcn/ui, data van de [publieke economie-API van poe.ninja](https://poe.ninja/docs/api).
+Exchange rates, 7-day charts and a flip calculator for Path of Exile 2.
 
-## Lokaal draaien
+**Live:** https://poe2-currency-tracker-zeta.vercel.app
+
+Built with Next.js, TypeScript, Tailwind CSS and shadcn/ui. Data comes from the [public poe.ninja economy API](https://poe.ninja/docs/api).
+
+## Run locally
+
+Requires Node.js 22.18 or later.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Zonder toegang tot poe.ninja: start `npm run mock` en daarna `POE_NINJA_BASE=http://127.0.0.1:4010 npm run dev`. `npm test` controleert het rekenwerk.
+To work without access to poe.ninja, run `npm run mock` and then `POE_NINJA_BASE=http://127.0.0.1:4010 npm run dev` in a second terminal. `npm test` checks the calculations.
 
-## Goed om te weten
+## Good to know
 
-- De server haalt de data op en bewaart ze 15 minuten, zodat bezoekers poe.ninja niet rechtstreeks belasten.
-- De grafiek toont de koers in de munt waarmee het item het meest verhandeld wordt, zoals poe.ninja die levert.
-- poe.ninja geeft geen garantie op stabiliteit: het formaat kan zonder aankondiging wijzigen.
-- Inloggen met een PoE-account zit er niet in, want GGG verwerkt momenteel geen nieuwe OAuth-apps.
+- The server fetches the data and caches it for 15 minutes, so visitors don't hit poe.ninja directly.
+- Charts show the price in the currency an item is traded against most, which is how poe.ninja provides it.
+- poe.ninja makes no stability guarantee: the format can change without notice.
+- There is no Path of Exile login, because GGG is not processing new OAuth applications at the moment.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

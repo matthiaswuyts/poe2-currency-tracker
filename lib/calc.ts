@@ -3,14 +3,14 @@ export type Line = {
   primaryValue: number;
   volumePrimaryValue: number;
   maxVolumeCurrency: string;
-  /** Aantal van dit item per 1 maxVolumeCurrency. */
+  /** Amount of this item per 1 maxVolumeCurrency. */
   maxVolumeRate: number;
   sparkline: { totalChange: number; data: (number | null)[] };
 };
 
 export type Core = { primary: string; rates: Record<string, number> };
 
-/** Zet een waarde in de primaire munt (bv. divine) om naar een andere munt. */
+/** Converts a value in the primary currency (e.g. divine) to another currency. */
 export function toUnit(primaryValue: number, unit: string, core: Core): number {
   if (unit === core.primary) return primaryValue;
   const rate = core.rates[unit];
@@ -18,9 +18,8 @@ export function toUnit(primaryValue: number, unit: string, core: Core): number {
 }
 
 /**
- * poe.ninja levert de historiek als procentuele verandering tegenover de eerste
- * meting, geprijsd in de munt met het meeste volume. Hier rekenen we terug naar
- * prijzen in diezelfde munt.
+ * poe.ninja returns history as percentage change from the first sample, priced in
+ * the highest-volume currency. This converts it back to prices in that currency.
  */
 export function history(line: Line): (number | null)[] {
   const now = 1 / line.maxVolumeRate;
@@ -41,21 +40,23 @@ export function flip(amount: number, buy: number, sell: number): Flip | null {
   return { cost, revenue, profit: revenue - cost, roi: (revenue / cost - 1) * 100 };
 }
 
-/** Leest zowel "1,5" als "1.5". */
+/** Accepts "1.5", "1,5" and thousands separators such as "1,500". */
 export function parseNumber(text: string): number {
-  const t = text.trim().replace(/\s/g, "").replace(",", ".");
+  const raw = text.trim().replace(/\s/g, "");
+  const grouped = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(raw);
+  const t = grouped ? raw.replaceAll(",", "") : raw.replace(",", ".");
   return t === "" ? NaN : Number(t);
 }
 
 export function fmt(n: number): string {
   if (!Number.isFinite(n)) return "–";
   const a = Math.abs(n);
-  if (a >= 1000) return n.toLocaleString("nl-BE", { maximumFractionDigits: 0 });
-  if (a >= 1) return n.toLocaleString("nl-BE", { maximumFractionDigits: 2 });
-  return n.toLocaleString("nl-BE", { maximumSignificantDigits: 3 });
+  if (a >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  if (a >= 1) return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return n.toLocaleString("en-US", { maximumSignificantDigits: 3 });
 }
 
 export function fmtPct(n: number): string {
-  const s = n.toLocaleString("nl-BE", { maximumFractionDigits: 1 });
+  const s = n.toLocaleString("en-US", { maximumFractionDigits: 1 });
   return `${n > 0 ? "+" : ""}${s}%`;
 }

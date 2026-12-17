@@ -6,7 +6,7 @@ const HEADERS = {
   "User-Agent":
     "poe2-currency-tracker/0.1 (contact: github.com/matthiaswuyts)",
 };
-// PoE2-data ververst ongeveer elk uur; vaker ophalen heeft geen zin.
+// PoE2 data refreshes about hourly, so there is no point in fetching more often.
 const REVALIDATE = 900;
 
 export type Item = { id: string; name: string; image?: string };
@@ -37,7 +37,7 @@ async function get<T>(path: string): Promise<T> {
     next: { revalidate: REVALIDATE },
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`poe.ninja gaf status ${res.status}`);
+  if (!res.ok) throw new Error(`poe.ninja returned status ${res.status}`);
   return res.json() as Promise<T>;
 }
 

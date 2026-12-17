@@ -1,6 +1,6 @@
-// Nagebootste poe.ninja-antwoorden om lokaal te testen zonder internet.
+// Mock poe.ninja responses for local testing without internet access.
 import { createServer } from "node:http";
-const names = { divine: "Divine Orb", exalted: "Exalted Orb", chaos: "Chaos Orb", test: "Testitem met een bijzonder lange naam" };
+const names = { divine: "Divine Orb", exalted: "Exalted Orb", chaos: "Chaos Orb", test: "Test item with an unusually long name" };
 const items = Object.entries(names).map(([id, name]) => ({ id, name }));
 const line = (id, primaryValue, volumePrimaryValue, maxVolumeCurrency, maxVolumeRate, data) =>
   ({ id, primaryValue, volumePrimaryValue, maxVolumeCurrency, maxVolumeRate, sparkline: { totalChange: data.at(-1) ?? 0, data } });

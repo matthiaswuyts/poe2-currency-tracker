@@ -46,7 +46,7 @@ export function Market({ data }: { data: Overview }) {
 
   const select = (id: string) => {
     setSelected(id);
-    // Op een smal scherm is het zijpaneel verborgen en opent een schuifpaneel.
+    // On narrow screens the side panel is hidden, so open a sheet instead.
     if (!window.matchMedia("(min-width: 1024px)").matches) setSheetOpen(true);
   };
 
@@ -71,9 +71,9 @@ export function Market({ data }: { data: Overview }) {
         {riser && (
           <Stat
             className="col-span-2 lg:col-span-1"
-            label="Sterkste stijger, 7 dagen"
+            label="Top gainer, 7 days"
             value={name(riser.id)}
-            note={`${fmtPct(riser.sparkline.totalChange)} tegenover ${name(riser.maxVolumeCurrency)}`}
+            note={`${fmtPct(riser.sparkline.totalChange)} vs. ${name(riser.maxVolumeCurrency)}`}
           />
         )}
       </div>
@@ -83,21 +83,21 @@ export function Market({ data }: { data: Overview }) {
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
-            aria-label="Zoek een item"
-            placeholder="Zoek een item"
+            aria-label="Search items"
+            placeholder="Search items"
             className="h-11 pl-9 lg:h-9"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
         <SelectField
-          label="Sorteren op"
+          label="Sort by"
           value={sort}
-          options={[["volume", "Volume"], ["value", "Prijs"], ["change", "Stijging"], ["name", "Naam"]]}
+          options={[["volume", "Volume"], ["value", "Price"], ["change", "7-day change"], ["name", "Name"]]}
           onChange={(v) => setSort(v as Sort)}
         />
         <SelectField
-          label="Prijs in"
+          label="Price in"
           value={unit}
           options={units.map((u) => [u, name(u)])}
           onChange={setUnit}
@@ -110,8 +110,8 @@ export function Market({ data }: { data: Overview }) {
             <TableHeader>
               <TableRow>
                 <TableHead className="pl-4">Item</TableHead>
-                <TableHead className="text-right">Prijs</TableHead>
-                <TableHead className="pr-4 text-right">7 dagen</TableHead>
+                <TableHead className="text-right">Price</TableHead>
+                <TableHead className="pr-4 text-right">7 days</TableHead>
                 <TableHead className="hidden pr-4 text-right sm:table-cell">Volume</TableHead>
               </TableRow>
             </TableHeader>
@@ -145,7 +145,7 @@ export function Market({ data }: { data: Overview }) {
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="px-4 py-8 whitespace-normal text-muted-foreground">
-                    Geen item gevonden voor “{query}”.
+                    No items found for “{query}”.
                   </TableCell>
                 </TableRow>
               )}
@@ -165,7 +165,7 @@ export function Market({ data }: { data: Overview }) {
         <SheetContent side="bottom" className="max-h-[90dvh] gap-0 overflow-y-auto rounded-t-xl">
           <SheetHeader>
             <SheetTitle className="pr-8 text-lg">{name(active.id)}</SheetTitle>
-            <SheetDescription className="sr-only">Koers en flip-calculator</SheetDescription>
+            <SheetDescription className="sr-only">Rate and flip calculator</SheetDescription>
           </SheetHeader>
           <div className="space-y-5 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">{detail}</div>
         </SheetContent>

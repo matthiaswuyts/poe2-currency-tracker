@@ -4,13 +4,13 @@ import { flip, history, parseNumber, toUnit } from "../lib/calc.ts";
 
 const core = { primary: "divine", rates: { exalted: 193.5, chaos: 31.71 } };
 
-test("omrekenen tussen munten", () => {
+test("converts between currencies", () => {
   assert.equal(toUnit(1, "divine", core), 1);
   assert.equal(toUnit(2, "exalted", core), 387);
   assert.ok(Number.isNaN(toUnit(1, "mirror", core)));
 });
 
-test("historiek eindigt op de huidige koers en behoudt gaten", () => {
+test("history ends at the current price and keeps gaps", () => {
   const h = history({
     id: "divine", primaryValue: 1, volumePrimaryValue: 1,
     maxVolumeCurrency: "chaos", maxVolumeRate: 0.03154,
@@ -27,8 +27,11 @@ test("flip", () => {
   assert.equal(flip(NaN, 2, 3), null);
 });
 
-test("komma en punt als decimaalteken", () => {
+test("decimal and thousands separators", () => {
   assert.equal(parseNumber("1,5"), 1.5);
   assert.equal(parseNumber("1.5"), 1.5);
+  assert.equal(parseNumber("1,500"), 1500);
+  assert.equal(parseNumber("12,345.5"), 12345.5);
+  assert.equal(parseNumber("0,125"), 0.125);
   assert.ok(Number.isNaN(parseNumber("")));
 });

@@ -3,8 +3,8 @@ import "@fontsource-variable/archivo";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PoE2 wisselkoersen",
-  description: "Koersen en flip-calculator voor Path of Exile 2",
+  title: "PoE2 Exchange Rates",
+  description: "Exchange rates and a flip calculator for Path of Exile 2",
 };
 export const viewport: Viewport = {
   themeColor: [
@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
