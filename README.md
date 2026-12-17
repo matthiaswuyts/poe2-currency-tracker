@@ -1,27 +1,46 @@
 # PoE2 Currency Tracker
 
-Exchange rates, 7-day charts and a flip calculator for Path of Exile 2.
+Exchange rates, hourly charts and flip routes for Path of Exile 2, based on GGG's official trade data.
 
 **Live:** https://poe2-currency-tracker-zeta.vercel.app
 
-Built with Next.js, TypeScript, Tailwind CSS and shadcn/ui. Data comes from the [public poe.ninja economy API](https://poe.ninja/docs/api).
+## Features
+
+- **Prices:** the average rate of real trades in the last full hour, in Exalted, Chaos or Divine Orbs
+- **Charts:** the last 24 hours per hour, and the last 7 days per day
+- **Best flips:** items that sell for more in one currency than they cost in another, with how often the route was profitable recently, volume and gold fee
+- **Flip calculator:** profit and gold fee for your own amounts and prices
+- **Favorites:** starred items stay on top, saved in your browser
+
+## Data sources
+
+| Source | Used for |
+| --- | --- |
+| [GGG Currency Exchange API](https://www.pathofexile.com/developer/docs/reference#currencyexchange) | Prices, volume, hourly history, flips. Public, no key needed |
+| [poe.ninja](https://poe.ninja/docs/api) | Leagues, categories, icons, 7-day history, and prices when an item had no trades |
+| [RePoE](https://github.com/repoe-fork/poe2) | Item names (`data/items.json`) |
+| [PoE2DB](https://poe2db.tw/us/Currency_Exchange) | Gold fees (`lib/gold.ts`) |
+
+GGG publishes one file per finished hour, so prices are never live. The server caches every hour, because it never changes afterwards.
 
 ## Run locally
 
-Requires Node.js 22.18 or later.
+Built with Next.js, TypeScript, Tailwind CSS and shadcn/ui. Requires Node.js 22.18 or later.
 
 ```bash
 npm install
 npm run dev
 ```
 
-To work without access to poe.ninja, run `npm run mock` and then `POE_NINJA_BASE=http://127.0.0.1:4010 npm run dev` in a second terminal. `npm test` checks the calculations.
+- `npm test` checks the calculations.
+- `npm run items` refreshes the item names after a game patch.
 
-## Good to know
+## Roadmap
 
-- The server fetches the data and caches it for 15 minutes, so visitors don't hit poe.ninja directly.
-- Charts show the price in the currency an item is traded against most, which is how poe.ninja provides it.
-- poe.ninja makes no stability guarantee: the format can change without notice.
-- There is no Path of Exile login, because GGG is not processing new OAuth applications at the moment.
+1. Price alerts through Discord or the browser
+2. League comparison: day 5 of this league next to day 5 of earlier ones
+3. Trade log to track your real profit
+4. Path of Exile 1 support, which the same GGG endpoint already offers
+5. Account login with characters, once GGG accepts new OAuth applications
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "test": "node --test test/*.test.ts",
-    "mock": "node test/mock-server.mjs"
+    "items": "node scripts/build-items.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

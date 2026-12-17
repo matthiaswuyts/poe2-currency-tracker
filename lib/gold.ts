@@ -1,0 +1,42 @@
+// Gold fee per unit received, from https://poe2db.tw/us/Currency_Exchange (December 2026).
+// Items that are not listed here show up without an item fee.
+const FEES: Record<number, string[]> = {
+  1: ["Scroll of Wisdom"],
+  3: ["Simulacrum Splinter", "Breach Splinter"],
+  4: ["Transmutation Shard"],
+  12: ["Regal Shard"],
+  20: ["Orb of Augmentation"],
+  50: ["Orb of Transmutation"],
+  60: ["Greater Orb of Augmentation"],
+  100: ["Artificer's Shard", "Chance Shard", "Diluted Liquid Ire"],
+  120: ["Regal Orb", "Exalted Orb", "Omen of Sinistral Alchemy", "Omen of Dextral Alchemy", "Omen of Sinistral Coronation", "Omen of Dextral Coronation", "Omen of Homogenising Coronation", "Omen of Refreshment", "Omen of Resurgence", "Omen of Greater Exaltation", "Omen of Gambling", "Omen of Bartering"],
+  140: ["Diluted Liquid Guilt"],
+  150: ["Greater Orb of Transmutation"],
+  160: ["Chaos Orb", "Vaal Orb"],
+  180: ["Perfect Orb of Augmentation", "Gnawed Jawbone", "Gnawed Rib", "Gnawed Collarbone", "Diluted Liquid Greed"],
+  200: ["Orb of Alchemy", "Lesser Jeweller's Orb"],
+  220: ["Liquid Paranoia"],
+  250: ["Armourer's Scrap", "Architect's Orb", "Crystallised Corruption", "Core Destabiliser", "Ancient Infuser", "Vaal Cultivation Orb", "Yaomac's Orb of Sacrifice", "Kopec's Orb of Sacrifice", "Kamasa's Orb of Sacrifice", "Yugul's Orb of Sacrifice", "Vaal Armourer's Infuser", "Vaal Blacksmith's Infuser", "Vaal Arcanist's Infuser", "Vaal Catalysing Infuser", "Orb of Extraction", "Vaal Siphoner", "Omen of the Ancients"],
+  300: ["Liquid Envy"],
+  350: ["Cowardly Fate", "Deadly Fate", "Victorious Fate"],
+  360: ["Greater Regal Orb", "Greater Exalted Orb"],
+  400: ["Liquid Disgust"],
+  450: ["Perfect Orb of Transmutation", "Omen of Corruption", "Omen of Amelioration", "Omen of Sinistral Exaltation", "Omen of Dextral Exaltation", "Omen of Chaotic Rarity", "Omen of Chaotic Quantity", "Omen of Chaotic Monsters", "Omen of Chaotic Effectiveness"],
+  500: ["Greater Chaos Orb", "Blacksmith's Whetstone", "Arcanist's Etcher", "Omen of Answered Prayers", "Omen of the Hunt", "Omen of Reinforcements", "Omen of Secret Compartments"],
+  520: ["Liquid Despair"],
+  540: ["Preserved Jawbone", "Preserved Rib", "Preserved Collarbone", "Preserved Cranium", "Preserved Vertebrae"],
+  600: ["Greater Jeweller's Orb", "Omen of Homogenising Exaltation", "Omen of Catalysing Exaltation"],
+  700: ["Concentrated Liquid Fear"],
+  750: ["Glassblower's Bauble"],
+  800: ["Divine Orb", "Omen of Whittling", "Omen of Dextral Crystallisation", "Omen of Sinistral Crystallisation", "Omen of the Blessed"],
+  920: ["Omen of Greater Annulment", "Concentrated Liquid Suffering"],
+  1000: ["Perfect Regal Orb", "Perfect Exalted Orb", "Orb of Chance", "Orb of Annulment", "Artificer's Orb", "Fracturing Orb", "Perfect Jeweller's Orb", "Gemcutter's Prism", "Simulacrum", "Concentrated Liquid Isolation", "Omen of Abyssal Echoes", "Omen of the Sovereign", "Omen of the Liege", "Omen of the Blackblooded", "Omen of Putrefaction", "Omen of Light", "Omen of Sinistral Necromancy", "Omen of Dextral Necromancy", "Omen of Sinistral Erasure", "Omen of Dextral Erasure", "Omen of Sinistral Annulment", "Omen of Dextral Annulment", "Omen of Chance", "Omen of Sanctification", "Ancient Crisis Fragment", "Faded Crisis Fragment", "Weathered Crisis Fragment"],
+  1500: ["Perfect Chaos Orb", "Ancient Jawbone", "Ancient Rib", "Ancient Collarbone", "Altered Collarbone", "Raven's Reflection", "Breachstone", "Breachlord Sac"],
+  2500: ["Cryptic Key"],
+  6000: ["Hinekora's Lock"],
+  25000: ["Mirror of Kalandra"],
+};
+
+export const GOLD: Record<string, number> = Object.fromEntries(
+  Object.entries(FEES).flatMap(([fee, names]) => names.map((n) => [n, Number(fee)])),
+);

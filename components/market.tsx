@@ -1,48 +1,53 @@
 "use client";
-import { SearchIcon } from "lucide-react";
+import { SearchIcon, StarIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Detail } from "@/components/detail";
+import { useFavorites } from "@/components/favorites";
 import { SelectField } from "@/components/field";
+import { HourLabel } from "@/components/hour-label";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { fmt, fmtPct, toUnit, type Line } from "@/lib/calc";
-import type { Overview } from "@/lib/poe";
+import { fmt, fmtPct } from "@/lib/calc";
+import { BASES, BASE_NAME, priceIn, type Base } from "@/lib/market";
+import type { MarketData, Row } from "@/lib/rows";
+import { cn } from "@/lib/utils";
 
 type Sort = "value" | "change" | "volume" | "name";
 
-const hasHistory = (l: Line) => l.sparkline.data.some((d) => d !== null);
+const hasHistory = (r: Row) => r.line.sparkline.data.some((d) => d !== null);
+const volume = (r: Row) => r.quote?.volume ?? 0;
 
-export function Market({ data }: { data: Overview }) {
-  const { core, lines, items } = data;
-  const others = Object.keys(core.rates).filter((u) => u !== core.primary);
-  const units = [core.primary, ...others];
-  const [unit, setUnit] = useState(units.includes("exalted") ? "exalted" : core.primary);
+const COMPARE: Record<Sort, (a: Row, b: Row) => number> = {
+  value: (a, b) => b.value - a.value,
+  change: (a, b) => b.line.sparkline.totalChange - a.line.sparkline.totalChange,
+  volume: (a, b) => volume(b) - volume(a) || b.value - a.value,
+  name: (a, b) => a.name.localeCompare(b.name),
+};
+
+export function Market({ data, league }: { data: MarketData; league: string }) {
+  const { rows: all, rates, hour } = data;
+  const [unit, setUnit] = useState<Base>("exalted");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("volume");
   const [selected, setSelected] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const { favorites, toggle } = useFavorites();
 
-  const name = (id: string) => items[id]?.name ?? id;
-
+  const inUnit = (exalted: number) => exalted / rates[unit].exalted;
   const rows = useMemo(() => {
-    const label = (l: Line) => items[l.id]?.name ?? l.id;
     const q = query.trim().toLowerCase();
-    const by: Record<Sort, (a: Line, b: Line) => number> = {
-      value: (a, b) => b.primaryValue - a.primaryValue,
-      change: (a, b) => b.sparkline.totalChange - a.sparkline.totalChange,
-      volume: (a, b) => b.volumePrimaryValue - a.volumePrimaryValue,
-      name: (a, b) => label(a).localeCompare(label(b)),
-    };
-    return lines.filter((l) => label(l).toLowerCase().includes(q)).sort(by[sort]);
-  }, [lines, items, query, sort]);
+    const starred = new Set(favorites);
+    return all
+      .filter((r) => r.name.toLowerCase().includes(q))
+      .sort((a, b) => +starred.has(b.id) - +starred.has(a.id) || COMPARE[sort](a, b));
+  }, [all, favorites, query, sort]);
 
-  const active = lines.find((l) => l.id === selected) ?? rows[0] ?? lines[0];
-  const riser = lines.filter(hasHistory).reduce<Line | null>(
-    (best, l) => (!best || l.sparkline.totalChange > best.sparkline.totalChange ? l : best),
-    null,
-  );
+  const active = all.find((r) => r.id === selected) ?? rows[0] ?? all[0];
+  const riser = all
+    .filter((r) => hasHistory(r) && (!hour || r.quote))
+    .reduce<Row | null>((best, r) => (!best || COMPARE.change(r, best) < 0 ? r : best), null);
 
   const select = (id: string) => {
     setSelected(id);
@@ -51,29 +56,20 @@ export function Market({ data }: { data: Overview }) {
   };
 
   const detail = (
-    <Detail
-      key={`${active.id}|${unit}`}
-      line={active}
-      name={name(active.id)}
-      pairName={name(active.maxVolumeCurrency)}
-      unitName={name(unit)}
-      price={toUnit(active.primaryValue, unit, core)}
-      volume={toUnit(active.volumePrimaryValue, unit, core)}
-    />
+    <Detail key={`${active.id}|${unit}`} row={active} league={league} rates={rates} unit={unit} official={hour !== null} />
   );
 
   return (
     <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {others.slice(0, 2).map((u) => (
-          <Stat key={u} label={`1 ${name(core.primary)}`} value={fmt(core.rates[u])} note={name(u)} />
-        ))}
+        <Stat label="1 Divine Orb" value={fmt(rates.divine.exalted)} note="Exalted Orb" />
+        <Stat label="1 Divine Orb" value={fmt(rates.divine.chaos)} note="Chaos Orb" />
         {riser && (
           <Stat
             className="col-span-2 lg:col-span-1"
             label="Top gainer, 7 days"
-            value={name(riser.id)}
-            note={`${fmtPct(riser.sparkline.totalChange)} vs. ${name(riser.maxVolumeCurrency)}`}
+            value={riser.name}
+            note={`${fmtPct(riser.line.sparkline.totalChange)} vs. ${riser.pairName}`}
           />
         )}
       </div>
@@ -93,55 +89,80 @@ export function Market({ data }: { data: Overview }) {
         <SelectField
           label="Sort by"
           value={sort}
-          options={[["volume", "Volume"], ["value", "Price"], ["change", "7-day change"], ["name", "Name"]]}
+          options={[["volume", "Traded per hour"], ["value", "Price"], ["change", "7-day change"], ["name", "Name"]]}
           onChange={(v) => setSort(v as Sort)}
         />
         <SelectField
           label="Price in"
           value={unit}
-          options={units.map((u) => [u, name(u)])}
-          onChange={setUnit}
+          options={BASES.map((b) => [b, BASE_NAME[b]])}
+          onChange={(v) => setUnit(v as Base)}
         />
       </div>
+
+      <p className="text-sm text-muted-foreground">
+        {hour ? (
+          <>Average trade prices from <HourLabel hour={hour} />. Star an item to keep it on top.</>
+        ) : (
+          <>No official trades for this league right now, so these are poe.ninja averages.</>
+        )}
+      </p>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Card className="overflow-hidden py-0">
           <Table className="tabular-nums">
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-4">Item</TableHead>
+                <TableHead className="pl-14">Item</TableHead>
                 <TableHead className="text-right">Price</TableHead>
                 <TableHead className="pr-4 text-right">7 days</TableHead>
-                <TableHead className="hidden pr-4 text-right sm:table-cell">Volume</TableHead>
+                <TableHead className="hidden pr-4 text-right sm:table-cell">Traded per hour</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((l) => (
-                <TableRow
-                  key={l.id}
-                  className="cursor-pointer lg:data-[state=selected]:bg-muted data-[state=selected]:bg-transparent"
-                  data-state={l.id === active.id ? "selected" : undefined}
-                  onClick={() => select(l.id)}
-                >
-                  <TableCell className="py-1 pl-4 whitespace-normal">
-                    <button
-                      type="button"
-                      className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-sm text-left font-medium focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                    >
-                      {items[l.id]?.image && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img className="size-7 shrink-0 object-contain" src={items[l.id].image} alt="" loading="lazy" />
-                      )}
-                      {name(l.id)}
-                    </button>
-                  </TableCell>
-                  <TableCell className="text-right">{fmt(toUnit(l.primaryValue, unit, core))}</TableCell>
-                  <TableCell className="pr-4 text-right"><Change line={l} /></TableCell>
-                  <TableCell className="hidden pr-4 text-right sm:table-cell">
-                    {fmt(toUnit(l.volumePrimaryValue, unit, core))}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {rows.map((r) => {
+                const starred = favorites.includes(r.id);
+                return (
+                  <TableRow
+                    key={r.id}
+                    className="cursor-pointer data-[state=selected]:bg-transparent lg:data-[state=selected]:bg-muted"
+                    data-state={r.id === active.id ? "selected" : undefined}
+                    onClick={() => select(r.id)}
+                  >
+                    <TableCell className="py-1 pl-1 whitespace-normal">
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          aria-pressed={starred}
+                          aria-label={`Favorite ${r.name}`}
+                          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggle(r.id);
+                          }}
+                        >
+                          <StarIcon className={cn("size-4", starred && "fill-current text-foreground")} />
+                        </button>
+                        <button
+                          type="button"
+                          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-sm text-left font-medium focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                        >
+                          {r.image && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img className="hidden size-7 shrink-0 object-contain min-[360px]:block" src={r.image} alt="" loading="lazy" />
+                          )}
+                          {r.name}
+                        </button>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">{fmt(priceIn(r, unit, rates))}</TableCell>
+                    <TableCell className="pr-4 text-right"><Change row={r} /></TableCell>
+                    <TableCell className="hidden pr-4 text-right sm:table-cell">
+                      {r.quote ? fmt(inUnit(r.quote.volume)) : "–"}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="px-4 py-8 whitespace-normal text-muted-foreground">
@@ -153,9 +174,9 @@ export function Market({ data }: { data: Overview }) {
           </Table>
         </Card>
 
-        <Card className="sticky top-4 hidden lg:flex">
+        <Card className="sticky top-4 hidden max-h-[calc(100dvh-2rem)] overflow-y-auto lg:flex">
           <CardContent className="space-y-5">
-            <CardTitle className="text-lg">{name(active.id)}</CardTitle>
+            <CardTitle className="text-lg">{active.name}</CardTitle>
             {detail}
           </CardContent>
         </Card>
@@ -164,8 +185,8 @@ export function Market({ data }: { data: Overview }) {
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent side="bottom" className="max-h-[90dvh] gap-0 overflow-y-auto rounded-t-xl">
           <SheetHeader>
-            <SheetTitle className="pr-8 text-lg">{name(active.id)}</SheetTitle>
-            <SheetDescription className="sr-only">Rate and flip calculator</SheetDescription>
+            <SheetTitle className="pr-8 text-lg">{active.name}</SheetTitle>
+            <SheetDescription className="sr-only">Price and flip calculator</SheetDescription>
           </SheetHeader>
           <div className="space-y-5 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">{detail}</div>
         </SheetContent>
@@ -176,7 +197,7 @@ export function Market({ data }: { data: Overview }) {
 
 function Stat(p: { label: string; value: string; note: string; className?: string }) {
   return (
-    <Card className={`py-4 ${p.className ?? ""}`}>
+    <Card className={cn("py-4", p.className)}>
       <CardContent className="px-4">
         <CardDescription>{p.label}</CardDescription>
         <p className="mt-1 text-xl font-semibold tracking-tight">{p.value}</p>
@@ -186,9 +207,9 @@ function Stat(p: { label: string; value: string; note: string; className?: strin
   );
 }
 
-function Change({ line }: { line: Line }) {
-  if (!hasHistory(line)) return <>–</>;
-  const c = line.sparkline.totalChange;
+function Change({ row }: { row: Row }) {
+  if (!hasHistory(row)) return <>–</>;
+  const c = row.line.sparkline.totalChange;
   return (
     <span className={c > 0 ? "text-up" : c < 0 ? "text-down" : undefined}>
       {c > 0 ? "▲ " : c < 0 ? "▼ " : ""}{fmtPct(c)}
